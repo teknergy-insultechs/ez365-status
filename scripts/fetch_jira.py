@@ -17,6 +17,7 @@ while True:
         headers={"Authorization": f"Basic {auth}", "Content-Type": "application/json", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as r:
         d = json.load(r)
+    print("jira response keys:", list(d.keys()), "count:", len(d.get("issues", [])), "warnings:", str(d.get("warningMessages") or d.get("errorMessages") or "")[:200])
     for i in d.get("issues", []):
         f = i["fields"]
         issues.append({"key": i["key"], "summary": f["summary"],
