@@ -33,6 +33,11 @@ h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:40px 0 14px}
 .s-done{color:var(--done)}.s-test{color:var(--test)}.s-todo{color:var(--todo)}
 .hi{color:var(--hi);font-weight:600}
 @media(max-width:600px){.row{grid-template-columns:1fr;gap:4px}}
+.pager{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:12px;flex-wrap:wrap}
+.pager button{border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:34px;padding:5px 10px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}
+.pager button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager span{color:var(--mute);font-size:13px;margin:0 6px}
 .deck{position:relative}
 .scroller{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;border-radius:12px}
 .scroller>figure{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:center}
@@ -58,6 +63,7 @@ footer{margin-top:40px;color:var(--mute);font-size:12px}
 <h2>Subtareas</h2>
 <div class="filters" id="filters"></div>
 <div class="list" id="list"></div>
+<div class="pager" id="pager"></div>
 
 <h2>Presentación · Hypercare EZ365 (16 al 23 de diciembre)</h2>
 <div class="deck">
@@ -71,7 +77,7 @@ footer{margin-top:40px;color:var(--mute);font-size:12px}
 let T=[];
 const B="https://teknergy.atlassian.net/browse/";
 const L={done:"Finalizada",test:"Ready to test",todo:"Por hacer"};
-let f="all";
+let f="all",pg=1;const PS=10;
 const fl=[["all","Todas"],["done","Finalizadas"],["test","Ready to test"],["todo","Por hacer"]];
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function draw(){
@@ -81,10 +87,17 @@ function draw(){
  .map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
  document.getElementById("bar").innerHTML=["done","test","todo"].map(k=>`<i style="width:${n?C(k)/n*100:0}%;background:var(--${k})"></i>`).join("");
  document.getElementById("filters").innerHTML=fl.map(x=>`<button aria-pressed="${f==x[0]}" data-f="${x[0]}">${x[1]}</button>`).join("");
- document.getElementById("list").innerHTML=T.filter(t=>f=="all"||t[2]==f).map(t=>
- `<div class="row"><a class="key" href="${B+esc(t[0])}">${esc(t[0])}</a><div class="t">${esc(t[1])}<small class="${/Highest|High/.test(t[3])?'hi':''}">Prioridad ${esc(t[3])}</small></div><span class="pill s-${t[2]}">${L[t[2]]}</span></div>`).join("");
+ const rows=T.filter(t=>f=="all"||t[2]==f),pages=Math.max(1,Math.ceil(rows.length/PS));
+ if(pg>pages)pg=pages;
+ document.getElementById("list").innerHTML=rows.slice((pg-1)*PS,pg*PS).map(t=>
+ `<div class="row"><a class="key" href="${B+esc(t[0])}">${esc(t[0])}</a><div class="t">${esc(t[1])}<small class="${/Highest|High/.test(t[3])?'hi':''}">Prioridad ${esc(t[3])}</small></div><span class="pill s-${t[2]}">${L[t[2]]}</span></div>`).join("")||'<div class="row">Sin resultados</div>';
+ let h=`<button data-p="${pg-1}" ${pg==1?"disabled":""}>←</button>`;
+ for(let i=1;i<=pages;i++)h+=`<button data-p="${i}" ${i==pg?'aria-current="true"':""}>${i}</button>`;
+ h+=`<button data-p="${pg+1}" ${pg==pages?"disabled":""}>→</button><span>${rows.length?(pg-1)*PS+1:0}–${Math.min(pg*PS,rows.length)} de ${rows.length}</span>`;
+ document.getElementById("pager").innerHTML=pages>1?h:"";
 }
-document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(b){f=b.dataset.f;draw()}});
+document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(b){f=b.dataset.f;pg=1;draw()}});
+document.getElementById("pager").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled){pg=+b.dataset.p;draw()}});
 draw();
 const mode=document.getElementById("mode");
 function toRow(i){
