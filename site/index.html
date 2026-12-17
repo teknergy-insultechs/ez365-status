@@ -59,6 +59,11 @@ footer{margin-top:40px;color:var(--mute);font-size:12px}
 <div class="filters" id="filters"></div>
 <div class="list" id="list"></div>
 
+<h2>Presentación · Hypercare EZ365 (16 al 23 de diciembre)</h2>
+<div class="deck">
+<div class="scroller" id="sc"></div>
+<div class="nav"><button id="prev">← Anterior</button><span id="pos">1 / 9</span><button id="next">Siguiente →</button></div>
+</div>
 
 <footer>Fuente: Jira (se actualiza cada ~10 min) y presentación Hypercare EZ365.</footer>
 </main>
@@ -96,6 +101,13 @@ async function load(){
  }catch(e){mode.textContent="No se pudieron cargar los datos"}
 }
 load();setInterval(load,60000);
+const sc=document.getElementById("sc");
+for(let i=1;i<=9;i++)sc.insertAdjacentHTML("beforeend",`<figure><img loading="lazy" src="s-${i}.jpg" alt="Diapositiva ${i} de 9"></figure>`);
+const pos=document.getElementById("pos");
+const go=d=>{const w=sc.clientWidth+12;sc.scrollTo({left:Math.round(sc.scrollLeft/w+d)*w,behavior:"smooth"})};
+prev.onclick=()=>go(-1);next.onclick=()=>go(1);
+sc.addEventListener("scroll",()=>{pos.textContent=(Math.round(sc.scrollLeft/(sc.clientWidth+12))+1)+" / 9"});
+addEventListener("keydown",e=>{if(e.key=="ArrowLeft")go(-1);if(e.key=="ArrowRight")go(1)});
 </script>
 </body>
 </html>
