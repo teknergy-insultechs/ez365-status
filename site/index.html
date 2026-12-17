@@ -8,6 +8,9 @@
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#14171f;--mute:#5d6577;--line:#e3e6ec;--done:#1f9d63;--test:#d98a00;--todo:#6b7385;--hi:#d33f3f;--acc:#2b5cff}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1117;--card:#1a1d26;--ink:#e8eaef;--mute:#a0a6b4;--line:#2a2e3a;--done:#3ec486;--test:#f0a929;--todo:#8b93a6;--hi:#ff6b6b;--acc:#7b9bff}}
+:root[data-theme=light]{--bg:#f6f7f9;--card:#fff;--ink:#14171f;--mute:#5d6577;--line:#e3e6ec;--done:#1f9d63;--test:#d98a00;--todo:#6b7385;--hi:#d33f3f;--acc:#2b5cff;color-scheme:light}
+:root[data-theme=dark]{--bg:#0f1117;--card:#1a1d26;--ink:#e8eaef;--mute:#a0a6b4;--line:#2a2e3a;--done:#3ec486;--test:#f0a929;--todo:#8b93a6;--hi:#ff6b6b;--acc:#7b9bff;color-scheme:dark}
+#theme{float:right;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:1040px;margin:0 auto;padding:32px 20px 64px}
@@ -49,6 +52,7 @@ footer{margin-top:40px;color:var(--mute);font-size:12px}
 </head>
 <body>
 <main>
+<button id="theme" type="button" aria-label="Cambiar tema">Tema: Auto</button>
 <h1>New Design System · EZ365</h1>
 <p class="sub"><a href="https://teknergy.atlassian.net/browse/IIL-687">IIL-687</a> · PRD Observations · <span id="mode">Cargando…</span></p>
 
@@ -74,6 +78,11 @@ footer{margin-top:40px;color:var(--mute);font-size:12px}
 <footer>Fuente: Jira (se actualiza cada ~10 min) y presentación Hypercare EZ365.</footer>
 </main>
 <script>
+const TH=["auto","light","dark"],TL={auto:"Auto",light:"Claro",dark:"Oscuro"};
+let th="auto";try{th=localStorage.getItem("ez365-theme")||"auto"}catch(e){}
+function applyTheme(){if(th=="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",th);document.getElementById("theme").textContent="Tema: "+TL[th]}
+document.getElementById("theme").onclick=()=>{th=TH[(TH.indexOf(th)+1)%3];try{localStorage.setItem("ez365-theme",th)}catch(e){}applyTheme()};
+applyTheme();
 let T=[];
 const B="https://teknergy.atlassian.net/browse/";
 const L={done:"Finalizada",test:"Ready to test",todo:"Por hacer"};
