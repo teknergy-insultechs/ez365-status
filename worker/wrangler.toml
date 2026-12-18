@@ -1,6 +1,7 @@
 name = "ez365-status-trigger"
 main = "src/index.js"
 compatibility_date = "2024-11-01"
+workers_dev = false
 
 [triggers]
 crons = ["*/10 * * * *"]
