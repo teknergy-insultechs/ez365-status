@@ -1,0 +1,13 @@
+name = "ez365-status-trigger"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+workers_dev = false
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+GH_OWNER = "teknergy-insultechs"
+GH_REPO = "ez365-status"
+GH_WORKFLOW = "update.yml"
+GH_REF = "main"
